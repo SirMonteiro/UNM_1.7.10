@@ -147,3 +147,37 @@ JAVA_HOME=/usr/lib/jvm/java-8-openjdk ./gradlew build --no-daemon
 ### Build
 - `JAVA_HOME=/usr/lib/jvm/java-8-openjdk ./gradlew build --no-daemon` → **BUILD SUCCESSFUL**
 - Deliverable rebuilt: `build/libs/UltimateNetherMod-1.8.6.jar`
+
+---
+
+## 7. Gear Compatibility Fixes (Anvil Repair, Ore Dictionary, Enchanting)
+
+### 1. Custom Gear Could Not Be Repaired on the Anvil
+- **Issue:** Nether, Epic Nether, Glowstone, Diablo and Plumbum gear could not be repaired with the ingot/material used to craft it.
+- **Cause:** In 1.7.10 the anvil asks `Item#getIsRepairable(...)`, which vanilla `ItemTool`/`ItemSword`/`ItemArmor` implement through `ToolMaterial#func_150995_f()` / `ArmorMaterial#func_151685_b()`. Those methods only know the five vanilla materials and return `null` for every material created with `EnumHelper`.
+- **Fix:** Added `MNCRepair`, mapping each custom material to its crafting material, and overrode `getIsRepairable` on `MNCItemSword`, `MNCItemPickaxe`, `MNCItemSpade`, `MNCItemAxe`, `MNCItemHoe`, `MNCItemArmor`, `ItemDreizack`, `ItemPickaxeGrav`, `ItemPlumbumHammer` and `ItemNetherBow`:
+  - Epic Nether / Gravity gear → Epic Nether Ingot
+  - Glowstone gear → Glowstone block
+  - Diablo → Fire Gem
+  - Plumbum Hammer / Nether Bow → Plumbum Ingot / Fire Gem respectively
+
+### 2. Ingots Were Invisible to Other Mods
+- **Issue:** Other mods did not recognize the mod's ingots/ores/blocks because they were not in the Forge Ore Dictionary.
+- **Fix:** Added `MNCOreDictionary`, registering:
+  - `ingotNether`, `ingotEpicNether`
+  - `ingotLead`, `ingotPlumbum`
+  - `gemFire`, `stickWood`, `stickNether`
+  - `oreGold`, `oreLead`, `orePlumbum`
+  - `blockNether`, `blockEpicNether`
+
+### 3. Enchantment Table Compatibility
+- **Issue:** Diablo and the Gravity Pickaxe had enchantability `0`, so the table always offered level 0; the Nether Bow was not an `ItemBow`, so bow enchantments were impossible; hoes reported no enchantability.
+- **Fix:**
+  - Diablo and Gravity Pickaxe materials now use enchantability `10`.
+  - `ItemNetherBow` now extends `ItemBow` (so `EnumEnchantmentType.bow` accepts it) while reusing the single `mnc_NBow.png` texture for all pull stages.
+  - `MNCItemHoe` now reports its material's enchantability.
+- **Result:** All swords/tools/armour and the bow can roll their normal enchantment types at the enchantment table.
+
+### Build
+- `JAVA_HOME=/usr/lib/jvm/java-8-openjdk ./gradlew build --no-daemon` → **BUILD SUCCESSFUL**
+- Deliverable rebuilt: `build/libs/UltimateNetherMod-1.8.6.jar`

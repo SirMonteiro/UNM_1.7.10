@@ -19,16 +19,25 @@ import net.minecraft.world.World;
 public class MNCItemSword extends ItemSword
 {
     private final boolean thunder;
+    private final Item.ToolMaterial material;
 
     public MNCItemSword(Item.ToolMaterial material, boolean thunder)
     {
         super(material);
+        this.material = material;
         this.thunder = thunder;
     }
 
     public MNCItemSword(int id, Item.ToolMaterial material, boolean thunder)
     {
         this(material, thunder);
+    }
+
+    @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return MNCRepair.isRepairMaterial(this.material, repairStack)
+                || super.getIsRepairable(stack, repairStack);
     }
 
     @Override

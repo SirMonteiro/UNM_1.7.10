@@ -1,6 +1,7 @@
 package Oneric.MNC.item;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 
 /**
@@ -10,8 +11,18 @@ import net.minecraft.item.ItemSword;
  */
 public class ItemDreizack extends ItemSword
 {
+    private final Item.ToolMaterial material;
+
     public ItemDreizack(Item.ToolMaterial material)
     {
         super(material);
+        this.material = material;
+    }
+
+    @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return MNCRepair.isRepairMaterial(this.material, repairStack)
+                || super.getIsRepairable(stack, repairStack);
     }
 }

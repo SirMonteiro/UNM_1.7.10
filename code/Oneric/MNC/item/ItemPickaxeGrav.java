@@ -22,6 +22,13 @@ public class ItemPickaxeGrav extends ItemPickaxe
     }
 
     @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return MNCRepair.isRepairMaterial(this.toolMaterial, repairStack)
+                || super.getIsRepairable(stack, repairStack);
+    }
+
+    @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player)
     {
         double radius = 5.0D;

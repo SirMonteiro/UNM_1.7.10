@@ -13,6 +13,18 @@ public class MNCItemArmor extends ItemArmor
     }
 
     /**
+     * Custom ArmorMaterials added through EnumHelper report no repair item to
+     * vanilla 1.7.10, so armour could never be repaired with its own ingot at
+     * the anvil. Map each material to the exact item it is crafted from.
+     */
+    @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return MNCRepair.isRepairMaterial(this.getArmorMaterial(), repairStack)
+                || super.getIsRepairable(stack, repairStack);
+    }
+
+    /**
      * 1.7.10 resolves worn armour textures through this Forge hook. Without the
      * override the renderer falls back to "minecraft:textures/models/armor/...",
      * where our nether/glowstone sheets do not exist, so the armour is shown with

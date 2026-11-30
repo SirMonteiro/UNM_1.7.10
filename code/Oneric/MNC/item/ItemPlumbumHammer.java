@@ -1,6 +1,7 @@
 package Oneric.MNC.item;
 
 import com.google.common.collect.Multimap;
+import Oneric.MNC.common.MNCItems;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -25,6 +26,12 @@ public class ItemPlumbumHammer extends MNCItem
     public ItemPlumbumHammer(int id)
     {
         this();
+    }
+
+    @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return repairStack != null && repairStack.getItem() == MNCItems.ingotPlumbum;
     }
 
     @Override

@@ -23,7 +23,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.util.EnumHelper;
 
-@Mod(modid = "onerics_mnc", name = "The Ultimate Nether Mod", version = "1.8.6")
+@Mod(modid = "onerics_mnc", name = "The Ultimate Nether Mod", version = "1.8.6.1")
 public class mod_netherbr {
 
 	@SidedProxy(clientSide = "Oneric.MNC.client.ClientProxyMNC", serverSide = "Oneric.MNC.common.CommonProxyMNC")
@@ -162,8 +162,10 @@ public class mod_netherbr {
 
 	public static Item.ToolMaterial epicNetherT = EnumHelper.addToolMaterial("epicnetherT", 3, 3000, 20F, 7, 10);
 	public static Item.ToolMaterial glowstoneT = EnumHelper.addToolMaterial("glowstoneT", 2, 40, 8F, 3, 10);
-	public static Item.ToolMaterial diabloT = EnumHelper.addToolMaterial("diablo", 20, 225, 15F, 10, 0);
-	public static Item.ToolMaterial gravityT = EnumHelper.addToolMaterial("mnc_grav", 3, 600, 8F, 4, 0);
+	// Diablo and the gravity pickaxe used enchantability 0, which makes the
+	// enchantment table always offer level 0 and refuses to enchant them.
+	public static Item.ToolMaterial diabloT = EnumHelper.addToolMaterial("diablo", 20, 225, 15F, 10, 10);
+	public static Item.ToolMaterial gravityT = EnumHelper.addToolMaterial("mnc_grav", 3, 600, 8F, 4, 10);
 
 	public static ItemArmor.ArmorMaterial epicNetherA = EnumHelper.addArmorMaterial("epicnetherA", 34, new int[] {5, 11, 6, 4}, 10);
 	public static ItemArmor.ArmorMaterial glowstoneA = EnumHelper.addArmorMaterial("glowstoneA", 7, new int[] {2, 5, 3, 1}, 25);
@@ -190,6 +192,7 @@ public class mod_netherbr {
 
 		new MNCBlocks();
 		new MNCItems();
+		MNCOreDictionary.register();
 
 		if (achievementsEnabled)
 		{

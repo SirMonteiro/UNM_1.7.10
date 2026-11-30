@@ -1,14 +1,30 @@
 package Oneric.MNC.item;
 
 import Oneric.MNC.common.MNCItems;
+import Oneric.MNC.common.mod_netherbr;
 import Oneric.MNC.entity.EntityNetherArrow;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.EnumRarity;
+import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
-public class ItemNetherBow extends MNCItem_rare
+/**
+ * Nether bow.
+ *
+ * <p>It extends {@link ItemBow} (instead of a plain item) so that 1.7.10's
+ * enchantment table treats it as a bow: {@code EnumEnchantmentType.bow} checks
+ * {@code instanceof ItemBow}, so Power/Punch/Flame/Infinity could never be
+ * offered otherwise. The plain icon is reused for the "pulling" stages because
+ * the mod ships a single {@code mnc_NBow.png} texture.
+ */
+public class ItemNetherBow extends ItemBow
 {
     public int cooldown = 0;
 
@@ -23,6 +39,41 @@ public class ItemNetherBow extends MNCItem_rare
     public ItemNetherBow(int id)
     {
         this();
+    }
+
+    @Override
+    public EnumRarity getRarity(ItemStack stack)
+    {
+        return EnumRarity.rare;
+    }
+
+    /**
+     * 1 is the value vanilla bows use.
+     */
+    @Override
+    public int getItemEnchantability()
+    {
+        return 1;
+    }
+
+    @Override
+    public boolean getIsRepairable(ItemStack stack, ItemStack repairStack)
+    {
+        return repairStack != null && repairStack.getItem() == MNCItems.FireGem;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerIcons(IIconRegister registry)
+    {
+        this.itemIcon = registry.registerIcon(mod_netherbr.getId() + ":" + this.getUnlocalizedName().substring(5));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getItemIconForUseDuration(int duration)
+    {
+        return this.itemIcon;
     }
 
     @Override
