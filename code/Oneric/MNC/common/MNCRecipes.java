@@ -95,7 +95,7 @@ public class MNCRecipes {
 		GameRegistry.addShapelessRecipe(new ItemStack(MNCBlocks.GWall, 1), new Object[]{MNCBlocks.GFence});
 		
 		//N
-		GameRegistry.addShapelessRecipe(new ItemStack(MNCBlocks.NWall, 1), new Object[]{MNCBlocks.NFence_NEW});
+		GameRegistry.addShapelessRecipe(new ItemStack(MNCBlocks.NWall, 1), new Object[]{Blocks.nether_brick_fence});
 		
 		//O
 		GameRegistry.addShapelessRecipe(new ItemStack(MNCBlocks.OWall, 1), new Object[]{MNCBlocks.OFence});
@@ -278,14 +278,19 @@ public class MNCRecipes {
 	
 	GameRegistry.addRecipe(new ItemStack(MNCBlocks.OStair, 4), new Object[]{
 		"X##", "XX#", "XXX", Character.valueOf('X'), Blocks.obsidian
-		
+
 	});
-	
-	
-	
-	
-	
-	
+
+	GameRegistry.addRecipe(new ItemStack(MNCBlocks.NWStairs, 4), new Object[]{
+		"X##", "XX#", "XXX", Character.valueOf('X'), MNCBlocks.Netherplanks
+
+	});
+
+
+
+
+
+
 	//Zaeune
 	//Glowstonefence
 	//Zaun
@@ -595,8 +600,22 @@ public class MNCRecipes {
 //Netherslab
 GameRegistry.addRecipe(new ItemStack(MNCBlocks.GSlab , 6), new Object[]{
 
-	"###",  Character.valueOf('#'), Blocks.glowstone  
-	
+	"###",  Character.valueOf('#'), Blocks.glowstone
+
+	});
+
+//Obsidianslab
+GameRegistry.addRecipe(new ItemStack(MNCBlocks.OSlab , 6), new Object[]{
+
+	"###",  Character.valueOf('#'), Blocks.obsidian
+
+	});
+
+//Netherwoodslab
+GameRegistry.addRecipe(new ItemStack(MNCBlocks.NWSlab , 6), new Object[]{
+
+	"###",  Character.valueOf('#'), MNCBlocks.Netherplanks
+
 	});
 
 

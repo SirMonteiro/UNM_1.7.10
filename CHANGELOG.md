@@ -4,6 +4,27 @@ All notable changes, additions, and bug fixes for the mod across Minecraft versi
 
 ---
 
+## Minecraft 1.7.10 (Unofficial Port)
+
+### v1.8.6.2
+* **Crafting:** Added the missing recipes for Netherwood Stairs, Netherwood Slab and Obsidian Slab.
+* **Localization:** Fixed the Netherwood Door showing its raw `item.mnc_...` key instead of a readable name.
+* **Slaughter:** The boss now carries its Diablo scythe in hand again, and its melee attack is back to the original 10 hearts.
+* **Lost Soul:** Reworked the flying AI so it actually chases and hits its target instead of slowly drifting upward and ignoring the player.
+* **Slabs:** Glowstone, obsidian and netherwood slabs can now be placed on the ceiling, and two matching slabs form a proper double slab. Breaking a double slab returns two slabs instead of turning it into the full source block.
+* **Fences and gates:** The mod's fences and gates now connect to vanilla fences, and vanilla fences connect back to them. Recipes that call for a nether brick fence now use the vanilla one.
+
+### v1.8.6.1
+* **1.7.10 port:** The mod now runs on Minecraft 1.7.10 with Forge. Item and block IDs moved to string registries, and the missing item, block, entity, renderer, packet and world-generation classes were rebuilt for the new API.
+* **Gear repair:** Nether, glowstone, Diablo and Plumbum tools, weapons and armour can be repaired on an anvil with the material used to craft them. Custom `EnumHelper` materials were returning no repair item in 1.7.10.
+* **Ore Dictionary:** Added ore dictionary entries for the mod's ingots, ores, storage blocks, fire gem and nether sticks so other mods can use them in recipes and processing.
+* **Enchanting:** Diablo and the Gravitation Pickaxe now have a real enchantability value, the Nether Bow is a proper `ItemBow` (so it can receive bow enchantments), and hoes report their material's enchantability.
+* **Armour and mob visuals:** Worn armour uses the mod's own texture layers again, and the mob models and textures were restored to their 1.6.4 proportions.
+* **World generation and mobs:** Restored the nether fire/dead trees, mazes, dungeons, volcanoes, Plumbum generation in the Fallen Sky, and the Blackstone biome spawns. The Glowstone Sword's lightning attack and the Plumbum Hammer's poison effect work again.
+* **Language and achievements:** Added the missing block, item, entity and achievement names.
+
+---
+
 ## Minecraft 1.6.4
 
 ### v1.8.6

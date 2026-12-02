@@ -10,21 +10,39 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+/**
+ * Custom slab block used by the glowstone, obsidian and netherwood slabs.
+ *
+ * <p>Metadata layout:
+ * <ul>
+ *   <li>bit 0x1 - double slab (a full block made of two slabs)</li>
+ *   <li>bit 0x8 - upper half (placed against the bottom of a block)</li>
+ * </ul>
+ *
+ * <p>The original port used a single always-lower block and converted a second
+ * slab into the full source block. That made it impossible to place slabs on
+ * the ceiling and turned two slabs into a vanilla block that could not be split
+ * again. This implementation keeps both halves as proper slab metadata so the
+ * anvil-free vanilla rules (and every other mod) can work with them.
+ */
 public class BlockSlab extends Block {
 
 	private boolean diamondrequires;
 
 	public BlockSlab(boolean j) {
 		super(Material.rock);
-		this.setBlockBounds(0, 0, 0, 1, 0.5F, 1);
+		this.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
 		this.setCreativeTab(CreativeTabs.tabBlock);
 		this.setHardness(1.0F);
 		this.diamondrequires = j;
@@ -32,6 +50,32 @@ public class BlockSlab extends Block {
 
 	public BlockSlab(int par1, boolean j) {
 		this(j);
+	}
+
+	public static boolean isDoubleSlab(int meta)
+	{
+		return (meta & 1) != 0;
+	}
+
+	public static boolean isUpperSlab(int meta)
+	{
+		return (meta & 8) != 0;
+	}
+
+	private void setSlabBounds(int meta)
+	{
+		if (isDoubleSlab(meta))
+		{
+			this.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+		}
+		else if (isUpperSlab(meta))
+		{
+			this.setBlockBounds(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
+		}
+		else
+		{
+			this.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+		}
 	}
 
 	@Override
@@ -47,35 +91,98 @@ public class BlockSlab extends Block {
 	}
 
 	@Override
+	public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z)
+	{
+		this.setSlabBounds(world.getBlockMetadata(x, y, z));
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void setBlockBoundsForItemRender()
+	{
+		this.setSlabBounds(0);
+	}
+
+	@Override
+	public void addCollisionBoxesToList(World world, int x, int y, int z, AxisAlignedBB mask, java.util.List list, Entity entity)
+	{
+		this.setSlabBounds(world.getBlockMetadata(x, y, z));
+		super.addCollisionBoxesToList(world, x, y, z, mask, list, entity);
+	}
+
+	@Override
+	public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z)
+	{
+		this.setSlabBounds(world.getBlockMetadata(x, y, z));
+		return super.getCollisionBoundingBoxFromPool(world, x, y, z);
+	}
+
+	@Override
+	public int onBlockPlaced(World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ, int meta)
+	{
+		boolean upper;
+
+		if (side == 0)
+		{
+			upper = true;
+		}
+		else if (side == 1)
+		{
+			upper = false;
+		}
+		else
+		{
+			upper = hitY > 0.5D;
+		}
+
+		meta &= ~8;
+		return upper ? meta | 8 : meta;
+	}
+
+	@Override
 	public Item getItemDropped(int meta, Random random, int fortune)
 	{
 		return Item.getItemFromBlock(this);
 	}
 
 	@Override
-	public int damageDropped(int i)
+	public int damageDropped(int meta)
 	{
-		return i;
+		// Strip the double flag but keep the upper/lower half flag.
+		return meta & ~1;
 	}
 
 	@Override
-	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int par6, float par7, float par8, float par9)
+	public int getDamageValue(World world, int x, int y, int z)
 	{
-		if (player.inventory.getCurrentItem() != null && player.inventory.getCurrentItem().getItem() == Item.getItemFromBlock(this))
+		return world.getBlockMetadata(x, y, z) & ~1;
+	}
+
+	/**
+	 * A double slab is two slabs in one block: breaking it must return two
+	 * single slabs, exactly like vanilla stone slabs.
+	 */
+	@Override
+	public void dropBlockAsItemWithChance(World world, int x, int y, int z, int meta, float chance, int fortune)
+	{
+		if (world.isRemote || world.restoringBlockSnapshots)
 		{
-			if (this == MNCBlocks.GSlab) { world.setBlock(x, y, z, Blocks.glowstone, 0, 2); }
-			if (this == MNCBlocks.OSlab) { world.setBlock(x, y, z, Blocks.obsidian, 0, 2); }
-			if (this == MNCBlocks.NWSlab && MNCBlocks.Netherplanks != null) { world.setBlock(x, y, z, MNCBlocks.Netherplanks, 0, 2); }
-
-			world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, this.stepSound.func_150496_b(), (this.stepSound.getVolume() + 1.0F) / 2.0F, this.stepSound.getPitch() * 0.8F);
-
-			if (!player.capabilities.isCreativeMode)
-			{
-				player.inventory.getCurrentItem().stackSize--;
-			}
-			return true;
+			return;
 		}
-		return false;
+
+		Item item = this.getItemDropped(meta, world.rand, fortune);
+
+		if (item == null)
+		{
+			return;
+		}
+
+		int count = isDoubleSlab(meta) ? 2 : 1;
+
+		for (int i = 0; i < count; ++i)
+		{
+			this.dropBlockAsItem(world, x, y, z, new ItemStack(item, 1, this.damageDropped(meta)));
+		}
 	}
 
 	@Override

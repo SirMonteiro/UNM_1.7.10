@@ -74,6 +74,19 @@ public class BlockFence_MNC extends BlockFence
         return this.getIcon(side, world.getBlockMetadata(x, y, z));
     }
 
+    /**
+     * Vanilla 1.7.10 fences only connect to blocks whose material is opaque
+     * and that return {@code true} from {@code renderAsNormalBlock()}. The
+     * actual fence model is still drawn because the render type (11) takes
+     * precedence, but advertising ourselves as a normal block makes vanilla
+     * (and every mod using the vanilla connection check) connect to us.
+     */
+    @Override
+    public boolean renderAsNormalBlock()
+    {
+        return true;
+    }
+
     @Override
     public boolean canConnectFenceTo(IBlockAccess par1IBlockAccess, int par2, int par3, int par4)
     {

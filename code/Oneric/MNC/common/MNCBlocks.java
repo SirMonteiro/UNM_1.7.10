@@ -29,6 +29,7 @@ import Oneric.MNC.block.BlockTrapDoor_MNC;
 import Oneric.MNC.block.BlockTreppen;
 import Oneric.MNC.block.BlockWall_MNC;
 import Oneric.MNC.block.ItemBlockDungeon;
+import Oneric.MNC.block.ItemBlockSlab;
 import Oneric.MNC.block.ItemBlockStature;
 import Oneric.MNC.block.MNCBlock;
 import Oneric.MNC.block.MNCBlockFlowing;
@@ -117,8 +118,8 @@ public class MNCBlocks
 		GGold = reg(new BlockGrowGold(Material.rock).setBlockName("mnc_growingGold").setHardness(0.1F), "mnc_growingGold");
 		GGlowstone = reg(new BlockGGlowstone(Material.rock).setBlockName("mnc_growingGlowstone").setHardness(0.2F).setLightLevel(1.0F), "mnc_growingGlowstone");
 		Smog = reg(new BlockSmog().setBlockName("mnc_Smog"), "mnc_Smog");
-		GSlab = reg(new BlockSlab(false).setBlockName("mnc_glowstoneSlab").setLightLevel(1F).setStepSound(Block.soundTypeGlass).setHardness(0.6F), "mnc_glowstoneSlab");
-		OSlab = reg(new BlockSlab(true).setBlockName("mnc_obsidianSlab").setHardness(5F).setResistance(200F), "mnc_obsidianSlab");
+		GSlab = reg(new BlockSlab(false).setBlockName("mnc_glowstoneSlab").setLightLevel(1F).setStepSound(Block.soundTypeGlass).setHardness(0.6F), ItemBlockSlab.class, "mnc_glowstoneSlab");
+		OSlab = reg(new BlockSlab(true).setBlockName("mnc_obsidianSlab").setHardness(5F).setResistance(200F), ItemBlockSlab.class, "mnc_obsidianSlab");
 		GStair = reg(new BlockTreppen(Blocks.glowstone, false).setBlockName("mnc_GStair").setLightLevel(1F), "mnc_GStair");
 		OStair = reg(new BlockTreppen(Blocks.obsidian, true).setBlockName("mnc_OStair").setHardness(5F).setResistance(200F), "mnc_OStair");
 		GFence = reg(new BlockFence_MNC(false).setBlockName("mnc_GFence").setLightLevel(1F).setHardness(0.6F).setStepSound(Block.soundTypeGlass), "mnc_GFence");
@@ -152,7 +153,7 @@ public class MNCBlocks
 		NWFence = reg(new BlockFence_MNC(Material.wood, false).setBlockName("mnc_NWFence").setHardness(6F).setResistance(3.5F).setStepSound(Block.soundTypeWood), "mnc_NWFence");
 		NWFenceGate = reg(new BlockFenceGate_MNC(false).setBlockName("mnc_NWFenceG").setHardness(6F).setResistance(3.5F).setStepSound(Block.soundTypeWood), "mnc_NWFenceG");
 		NWStairs = reg(new MNCBlockTreppen(Netherplanks, false).setBlockName("mnc_NWStairs").setHardness(6F).setResistance(3.5F).setStepSound(Block.soundTypeWood), "mnc_NWStairs");
-		NWSlab = reg(new BlockSlab(false).setBlockName("mnc_NWSlab").setHardness(6F).setResistance(3.5F).setStepSound(Block.soundTypeWood), "mnc_NWSlab");
+		NWSlab = reg(new BlockSlab(false).setBlockName("mnc_NWSlab").setHardness(6F).setResistance(3.5F).setStepSound(Block.soundTypeWood), ItemBlockSlab.class, "mnc_NWSlab");
 		NWall = reg(new BlockWall_MNC(Blocks.nether_brick, false).setResistance(10.0F).setStepSound(Block.soundTypeStone).setBlockName("mnc_netherWall"), "mnc_netherWall");
 		GWall = reg(new BlockWall_MNC(Blocks.glowstone, false).setBlockName("mnc_GWall").setLightLevel(1F).setStepSound(Block.soundTypeGlass).setHardness(0.6F), "mnc_GWall");
 		OWall = reg(new BlockWall_MNC(Blocks.obsidian, true).setBlockName("mnc_OWall").setHardness(5F).setResistance(200F), "mnc_OWall");

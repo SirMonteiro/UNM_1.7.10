@@ -23,7 +23,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.util.EnumHelper;
 
-@Mod(modid = "onerics_mnc", name = "The Ultimate Nether Mod", version = "1.8.6.1")
+@Mod(modid = "onerics_mnc", name = "The Ultimate Nether Mod", version = "1.8.6.2")
 public class mod_netherbr {
 
 	@SidedProxy(clientSide = "Oneric.MNC.client.ClientProxyMNC", serverSide = "Oneric.MNC.common.CommonProxyMNC")

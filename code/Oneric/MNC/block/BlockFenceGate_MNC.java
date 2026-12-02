@@ -29,6 +29,17 @@ public class BlockFenceGate_MNC extends BlockFenceGate
         this(j);
     }
 
+    /**
+     * Same trick as {@link BlockFence_MNC}: let vanilla fences see the gate as
+     * an opaque normal block so they connect to it. The gate renderer (type 21)
+     * still draws the gate model.
+     */
+    @Override
+    public boolean renderAsNormalBlock()
+    {
+        return true;
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int par1, int par2)
