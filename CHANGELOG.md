@@ -6,6 +6,11 @@ All notable changes, additions, and bug fixes for the mod across Minecraft versi
 
 ## Minecraft 1.7.10 (Unofficial Port)
 
+### v1.8.6.3
+* **Netherwood sapling:** It can now be grown in the overworld with bone meal, but only while planted on netherrack or soul sand. Natural growth stays restricted to the Nether and the Fallen Sky.
+* **Slaughter:** Removed the Diablo scythe from its hand and restored its previous melee damage. Diablo remains the rare drop.
+* **Lost Soul:** It is now neutral and only retaliates against the individual that attacked it. It mostly walks on the ground with a slower fall, occasionally enters a short zero-gravity hover, and uses smoke particles instead of flames.
+
 ### v1.8.6.2
 * **Crafting:** Added the missing recipes for Netherwood Stairs, Netherwood Slab and Obsidian Slab.
 * **Localization:** Fixed the Netherwood Door showing its raw `item.mnc_...` key instead of a readable name.

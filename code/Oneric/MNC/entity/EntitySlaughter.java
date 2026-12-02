@@ -4,7 +4,6 @@ import Oneric.MNC.common.MNCItems;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.entity.ai.EntityAIAttackOnCollide;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
@@ -28,12 +27,6 @@ public class EntitySlaughter extends EntityMob
         this.isImmuneToFire = true;
         this.experienceValue = 10;
 
-        // The original 1.6.4 Slaughter always held (and rendered) Diablo.
-        // Keep the scythe in its main hand; dropFewItems still controls the
-        // authentic 1-in-5 drop, so suppress the generic equipment drop.
-        this.setCurrentItemOrArmor(0, new ItemStack(MNCItems.diablo));
-        this.setEquipmentDropChance(0, 0.0F);
-
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityPlayer.class, 1.0D, false));
         this.tasks.addTask(5, new EntityAIWander(this, 1.0D));
@@ -48,8 +41,7 @@ public class EntitySlaughter extends EntityMob
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(40.0D);
         this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.30D);
-        // 1.6.4 getAttackStrength() returned 20 (10 hearts).
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(20.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(6.0D);
         this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(32.0D);
     }
 

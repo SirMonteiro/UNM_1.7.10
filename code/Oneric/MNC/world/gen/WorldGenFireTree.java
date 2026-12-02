@@ -346,7 +346,7 @@ public class WorldGenFireTree extends WorldGenAbstractTree
         int[] end = new int[]{this.basePos[0], this.basePos[1] + this.heightLimit - 1, this.basePos[2]};
         Block ground = this.worldObj.getBlock(this.basePos[0], this.basePos[1] - 1, this.basePos[2]);
 
-        if (ground != Blocks.soul_sand && ground != Blocks.netherrack && ground != MNCBlocks.deadGrass && ground != MNCBlocks.deadDirt)
+        if (ground != Blocks.soul_sand && ground != Blocks.netherrack)
         {
             return false;
         }
