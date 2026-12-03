@@ -1,5 +1,9 @@
 package Oneric.MNC.entity;
 
+import java.util.List;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -10,38 +14,38 @@ import net.minecraft.entity.ai.EntityAISwimming;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
 /**
  * Lost Soul.
  *
- * <p>Neutral floating spirit: it wanders peacefully until something hits it,
- * then only that individual Soul retaliates. It does not join a horde like a
- * zombie pigman.
+ * <p>Neutral spirit: it ignores players until one hits it. Hitting any Lost
+ * Soul also angers every other Lost Soul within 32 blocks, exactly like the
+ * original 1.6.4 bytecode.
  *
- * <p>Movement is ground based with a reduced falling speed. Every so often it
- * enters a short "weightless" state where gravity is zero for a while; it can
- * move horizontally but cannot gain or lose height during that time.
+ * <p>The movement is taken from the original class: ground movement, chicken-
+ * style slow falling, and a periodic diagonal climb toward its target before
+ * sinking back down.
  */
 public class EntityLostSoul extends EntityMob
 {
-    private int hoverTime;
-    private int hoverCooldown;
+    /** Same oscillation the 1.6.4 mod used for the diagonal approach. */
+    private float heightOffset = 0.5F;
+    private int heightOffsetUpdateTime;
 
     public EntityLostSoul(World world)
     {
         super(world);
-        this.setSize(0.5F, 0.5F);
+        this.setSize(0.5F, 1.0F);
         this.isImmuneToFire = true;
         this.experienceValue = 5;
-        this.hoverCooldown = 100 + this.rand.nextInt(400);
 
         this.tasks.addTask(0, new EntityAISwimming(this));
         this.tasks.addTask(2, new EntityAIAttackOnCollide(this, EntityPlayer.class, 1.0D, false));
         this.tasks.addTask(5, new EntityAIWander(this, 1.0D));
         this.tasks.addTask(6, new EntityAILookIdle(this));
 
-        // Neutral: only retaliate against whoever attacked this specific Soul.
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
     }
 
@@ -49,9 +53,10 @@ public class EntityLostSoul extends EntityMob
     protected void applyEntityAttributes()
     {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(10.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.25D);
-        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(3.0D);
+        // Original 1.6.4 values.
+        this.getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(20.0D);
+        this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(0.4D);
+        this.getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(13.0D);
         this.getEntityAttribute(SharedMonsterAttributes.followRange).setBaseValue(32.0D);
     }
 
@@ -61,7 +66,42 @@ public class EntityLostSoul extends EntityMob
         return true;
     }
 
-    /** No fall damage for a floating mob. */
+    /**
+     * The original 1.6.4 bytecode angered every Lost Soul within 32 blocks of
+     * the one that was hit. It is hard to notice in normal play because the
+     * mobs are usually solitary, but it is part of the original behaviour.
+     */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount)
+    {
+        Entity attacker = source.getEntity();
+
+        if (attacker instanceof EntityPlayer)
+        {
+            List<EntityLostSoul> souls = this.worldObj.getEntitiesWithinAABB(EntityLostSoul.class,
+                    this.boundingBox.expand(32.0D, 32.0D, 32.0D));
+
+            for (EntityLostSoul soul : souls)
+            {
+                soul.setAttackTarget((EntityPlayer)attacker);
+            }
+
+            this.setAttackTarget((EntityPlayer)attacker);
+        }
+
+        return super.attackEntityFrom(source, amount);
+    }
+
+    @Override
+    public boolean getCanSpawnHere()
+    {
+        return this.worldObj.difficultySetting.getDifficultyId() > 0
+                && this.worldObj.checkNoEntityCollision(this.boundingBox)
+                && this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty()
+                && !this.worldObj.isAnyLiquid(this.boundingBox);
+    }
+
+    /** No fall damage for a floating mob (the original overrides fall to a no-op). */
     @Override
     protected void fall(float distance) {}
 
@@ -74,28 +114,18 @@ public class EntityLostSoul extends EntityMob
         return false;
     }
 
+    /**
+     * Original movement: normal ground movement plus chicken-style slow falling.
+     * The upward diagonal motion is added in {@link #onLivingUpdate()}.
+     */
     @Override
     public void moveEntityWithHeading(float strafe, float forward)
     {
-        if (this.hoverTime > 0)
-        {
-            // Zero-gravity hover: horizontal movement stays free, but the Soul
-            // cannot climb or sink while the state lasts.
-            this.motionY = 0.0D;
-            super.moveEntityWithHeading(strafe, forward);
-            this.motionY = 0.0D;
-            this.fallDistance = 0.0F;
-        }
-        else
-        {
-            super.moveEntityWithHeading(strafe, forward);
+        super.moveEntityWithHeading(strafe, forward);
 
-            // Chicken-like slow fall: keep some downward momentum but bleed it
-            // off instead of dropping at full speed.
-            if (!this.onGround && this.motionY < 0.0D)
-            {
-                this.motionY *= 0.6D;
-            }
+        if (!this.onGround && this.motionY < 0.0D)
+        {
+            this.motionY *= 0.6D;
         }
     }
 
@@ -104,26 +134,38 @@ public class EntityLostSoul extends EntityMob
     {
         if (!this.worldObj.isRemote)
         {
-            if (this.hoverTime > 0)
-            {
-                --this.hoverTime;
+            // The 1.6.4 class changed movement speed depending on whether it
+            // had a target: fast while charging, slower while wandering.
+            double speed = this.getAttackTarget() != null ? 0.95D : 0.5D;
+            this.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setBaseValue(speed);
 
-                if (this.hoverTime <= 0)
-                {
-                    this.hoverCooldown = 200 + this.rand.nextInt(400);
-                }
-            }
-            else if (this.hoverCooldown > 0)
+            --this.heightOffsetUpdateTime;
+
+            if (this.heightOffsetUpdateTime <= 0)
             {
-                --this.hoverCooldown;
+                this.heightOffsetUpdateTime = 100;
+                this.heightOffset = 0.5F + (float)this.rand.nextGaussian() * 3.0F;
             }
-            else
+
+            EntityLivingBase target = this.getAttackTarget();
+
+            if (target != null
+                    && target.posY + (double)target.getEyeHeight()
+                       > this.posY + (double)this.getEyeHeight() + (double)this.heightOffset)
             {
-                this.hoverTime = 80 + this.rand.nextInt(120);
+                this.motionY += (0.30000001192092896D - this.motionY) * 0.30000001192092896D;
             }
         }
 
-        if (this.worldObj.isRemote && this.rand.nextInt(6) == 0)
+        if (this.rand.nextInt(240) == 0)
+        {
+            this.worldObj.playSoundEffect(this.posX + 0.5D, this.posY + 0.5D, this.posZ + 0.5D,
+                    "fire.fire", 1.0F,
+                    this.rand.nextFloat() + this.rand.nextFloat() * 0.7F + 0.3F);
+        }
+
+        // The original emits two smoke particles every tick.
+        for (int i = 0; i < 2; ++i)
         {
             this.worldObj.spawnParticle("smoke",
                     this.posX + (this.rand.nextDouble() - 0.5D) * (double)this.width,
@@ -138,19 +180,21 @@ public class EntityLostSoul extends EntityMob
     @Override
     protected String getLivingSound()
     {
-        return "mob.ghast.moan";
+        return "mob.ghast.scream";
     }
 
     @Override
     protected String getHurtSound()
     {
-        return "mob.ghast.scream";
+        return "mob.ghast.moan";
     }
 
     @Override
     protected String getDeathSound()
     {
-        return "mob.endermen.idle";
+        // The original 1.6.4 bytecode used mob.endermen.idle here, but the
+        // in-game behaviour is a ghast-like mob, not an enderman.
+        return "mob.ghast.scream";
     }
 
     @Override
