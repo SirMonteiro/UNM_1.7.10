@@ -9,7 +9,9 @@ All notable changes, additions, and bug fixes for the mod across Minecraft versi
 ### v1.8.6.3
 * **Netherwood sapling:** It can now be grown in the overworld with bone meal, but only while planted on netherrack or soul sand. Natural growth stays restricted to the Nether and the Fallen Sky.
 * **Slaughter:** Removed the Diablo scythe from its hand and restored its previous melee damage. Diablo remains the rare drop.
-* **Lost Soul:** It is now neutral and only becomes hostile when attacked. Hitting one also angers other Lost Souls within 32 blocks, matching the original bytecode. While chasing a target it gains height and drifts diagonally toward the player before slowly sinking back down, emits the original two smoke particles per tick, and uses ghast sounds instead of enderman ones.
+* **Lost Soul.** Restored the original zombie base, melee chase, lift toward elevated targets, slow descent, and fall immunity. A player hit angers Lost Souls within 32 blocks on each axis for about 20 to 40 seconds. The remaining anger survives a save and reload. The base speed stays at 0.5 on the ground and rises to 0.95 during an airborne chase.
+* **Lost Soul transmutation.** Right-click with an iron ingot, iron tool, iron sword, or apple to try converting it to its gold equivalent. A successful click converts one item from a stack. The original blast outcomes are back, including the 20% chance of a small blast and the larger blast for unsupported items.
+* **Lost Soul effects and loot.** Restored the two smoke particles per tick, fire crackle, ghast and enderman sounds, gunpowder, rare gold drops, and 1 to 5 XP. Looting can yield a ghast tear.
 
 ### v1.8.6.2
 * **Crafting:** Added the missing recipes for Netherwood Stairs, Netherwood Slab and Obsidian Slab.
